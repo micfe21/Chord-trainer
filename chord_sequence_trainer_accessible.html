@@ -9,6 +9,8 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;background:#f5f2ed;min-height:100dvh;padding:12px;color:#1f1c18;display:flex;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .app{max-width:100%;width:100%;background:#fbfaf7;border-radius:28px;padding:18px 16px 20px;box-shadow:0 8px 32px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.04)}
 .app.explore-on{touch-action:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button:focus-visible,.seq-item:focus-visible,select:focus-visible{outline:3px solid #0b6d73;outline-offset:2px}
 .top-tools{display:flex;gap:8px;margin-bottom:14px}
 .help-btn,.explore-btn{flex:1;padding:11px 10px;border-radius:14px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer;touch-action:manipulation;letter-spacing:-.01em;line-height:1.2}
 .help-btn{border:2px solid #d97706;background:#fef3c7;color:#7c2d12}
@@ -28,6 +30,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sa
 .top-controls button.voice-leading.active{background:#0b6d73;border-color:#0b6d73}
 .top-controls button.strict-inversions{background:#6c5ce7;color:#fff;border-color:#6c5ce7}
 .top-controls button.strict-inversions.active{background:#c62828;border-color:#c62828}
+.stepper{display:inline-flex;align-items:center;gap:2px}
+.step-btn{padding:0 10px;min-width:32px;min-height:32px;border-radius:8px;border:1px solid #d7d2c8;background:#e8e3da;color:#1f1c18;font-size:.8rem;font-weight:700;cursor:pointer;touch-action:manipulation;font-family:inherit}
+.step-btn:active{transform:scale(.95);background:#d7d2c8}
 .mode-row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
 .mode-row button{padding:4px 14px;border-radius:999px;border:2px solid #d7d2c8;background:transparent;font-weight:600;font-size:.8rem;cursor:pointer;transition:.15s;min-height:30px}
 .mode-row button.active{background:#0b6d73;color:#fff;border-color:#0b6d73}
@@ -119,6 +124,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sa
   .key .label{font-size:6px;bottom:2px}
   .header h1{font-size:1.1rem}
   .top-controls select,.top-controls button{font-size:.65rem;padding:3px 8px;min-height:28px}
+  .step-btn{min-width:28px;min-height:28px;padding:0 8px;font-size:.7rem}
   .stats-row{font-size:.55rem;gap:6px}
   .feedback-msg{font-size:.75rem}
   .sound-toggle button{font-size:.5rem;padding:2px 8px}
@@ -134,18 +140,36 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sa
 </head>
 <body>
 <div class="app" id="appRoot">
+  <div id="srLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
   <div class="top-tools">
     <button id="helpBtn" class="help-btn" aria-label="Instructions. Tap to hear how to use the Chord Trainer.">📖 Instructions</button>
     <button id="exploreBtn" class="explore-btn" aria-pressed="false" aria-label="Explore mode. When on, drag your finger across the screen to hear button names.">👆 Explore Mode</button>
   </div>
 
   <div class="header">
-    <h1>🎵 <span>Chord</span> Trainer</h1>
+    <h1 aria-label="Chord Trainer">🎵 <span>Chord</span> Trainer</h1>
     <div class="top-controls">
-      <select id="keySelect" aria-label="Key"><option value="60">C</option></select>
-      <select id="keyModeSelect" aria-label="Key mode"><option value="fixed">Fixed</option><option value="modulating">Modulating</option></select>
-      <select id="lengthSelect" aria-label="Sequence length"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="10">10</option></select>
-      <select id="chordTypeSelect" aria-label="Chord type"><option value="triad">Triads</option><option value="seventh">Sevenths</option><option value="all" selected>Both</option></select>
+      <span class="stepper">
+        <button type="button" class="step-btn" id="keyPrev" aria-label="Previous key">◀</button>
+        <select id="keySelect" aria-label="Key"><option value="60">C</option></select>
+        <button type="button" class="step-btn" id="keyNext" aria-label="Next key">▶</button>
+      </span>
+      <span class="stepper">
+        <button type="button" class="step-btn" id="keyModePrev" aria-label="Previous key mode">◀</button>
+        <select id="keyModeSelect" aria-label="Key mode"><option value="fixed">Fixed</option><option value="modulating">Modulating</option></select>
+        <button type="button" class="step-btn" id="keyModeNext" aria-label="Next key mode">▶</button>
+      </span>
+      <span class="stepper">
+        <button type="button" class="step-btn" id="lengthPrev" aria-label="Previous sequence length">◀</button>
+        <select id="lengthSelect" aria-label="Sequence length"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="10">10</option></select>
+        <button type="button" class="step-btn" id="lengthNext" aria-label="Next sequence length">▶</button>
+      </span>
+      <span class="stepper">
+        <button type="button" class="step-btn" id="chordTypePrev" aria-label="Previous chord type">◀</button>
+        <select id="chordTypeSelect" aria-label="Chord type"><option value="triad">Triads</option><option value="seventh">Sevenths</option><option value="all" selected>Both</option></select>
+        <button type="button" class="step-btn" id="chordTypeNext" aria-label="Next chord type">▶</button>
+      </span>
       <button id="voiceLeadingBtn" class="voice-leading" aria-pressed="false">🎹 Voice Leading</button>
       <button id="strictInvBtn" class="strict-inversions" aria-pressed="false">🔒 Strict Inversions</button>
       <button id="generateBtn">Generate</button>
@@ -153,37 +177,46 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sa
     </div>
   </div>
 
-  <div class="mode-row" id="modeSelector">
-    <button class="active" data-mode="roman" aria-pressed="true">Roman</button>
-    <button data-mode="absolute" aria-pressed="false">Absolute</button>
-    <button data-mode="mixed" aria-pressed="false">Mixed</button>
+  <div role="group" aria-labelledby="modeRowLabel">
+    <span id="modeRowLabel" class="sr-only">Chord naming mode</span>
+    <div class="mode-row" id="modeSelector">
+      <button class="active" data-mode="roman" aria-pressed="true">Roman</button>
+      <button data-mode="absolute" aria-pressed="false">Absolute</button>
+      <button data-mode="mixed" aria-pressed="false">Mixed</button>
+    </div>
   </div>
 
-  <div class="filter-row" id="filterRow">
-    <button class="active" data-filter="all" aria-pressed="true">All</button>
-    <button data-filter="diatonic" aria-pressed="false">Diatonic</button>
-    <button data-filter="extended" aria-pressed="false">Extended</button>
-    <button data-filter="altered" aria-pressed="false">Altered</button>
-    <button data-filter="sus" aria-pressed="false">Sus</button>
-    <button data-filter="aug" aria-pressed="false">Aug</button>
-    <button data-filter="dim7" aria-pressed="false">°7</button>
-    <button data-filter="slash" aria-pressed="false">Slash</button>
-    <button class="chromatic-toggle" id="chromaticToggle" aria-pressed="false">Chromatic</button>
+  <div role="group" aria-labelledby="filterRowLabel">
+    <span id="filterRowLabel" class="sr-only">Chord filter</span>
+    <div class="filter-row" id="filterRow">
+      <button class="active" data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="diatonic" aria-pressed="false">Diatonic</button>
+      <button data-filter="extended" aria-pressed="false">Extended</button>
+      <button data-filter="altered" aria-pressed="false">Altered</button>
+      <button data-filter="sus" aria-pressed="false">Sus</button>
+      <button data-filter="aug" aria-pressed="false">Aug</button>
+      <button data-filter="dim7" aria-pressed="false">°7</button>
+      <button data-filter="slash" aria-pressed="false">Slash</button>
+      <button class="chromatic-toggle" id="chromaticToggle" aria-pressed="false">Chromatic</button>
+    </div>
   </div>
 
-  <div class="library-row" id="libraryRow">
-    <button class="active" data-library="all" aria-pressed="true">All</button>
-    <button data-library="major" aria-pressed="false">Major</button>
-    <button data-library="minor" aria-pressed="false">Minor</button>
-    <button data-library="dominant7" aria-pressed="false">Dominant 7</button>
-    <button data-library="major7" aria-pressed="false">Major 7</button>
-    <button data-library="minor7" aria-pressed="false">Minor 7</button>
-    <button data-library="halfdim" aria-pressed="false">Half-dim</button>
-    <button data-library="dim7" aria-pressed="false">Dim 7</button>
-    <button data-library="aug" aria-pressed="false">Aug</button>
-    <button data-library="sus" aria-pressed="false">Sus</button>
-    <button data-library="extended" aria-pressed="false">Extended</button>
-    <button data-library="altered" aria-pressed="false">Altered</button>
+  <div role="group" aria-labelledby="libraryRowLabel">
+    <span id="libraryRowLabel" class="sr-only">Chord library</span>
+    <div class="library-row" id="libraryRow">
+      <button class="active" data-library="all" aria-pressed="true">All</button>
+      <button data-library="major" aria-pressed="false">Major</button>
+      <button data-library="minor" aria-pressed="false">Minor</button>
+      <button data-library="dominant7" aria-pressed="false">Dominant 7</button>
+      <button data-library="major7" aria-pressed="false">Major 7</button>
+      <button data-library="minor7" aria-pressed="false">Minor 7</button>
+      <button data-library="halfdim" aria-pressed="false">Half-dim</button>
+      <button data-library="dim7" aria-pressed="false">Dim 7</button>
+      <button data-library="aug" aria-pressed="false">Aug</button>
+      <button data-library="sus" aria-pressed="false">Sus</button>
+      <button data-library="extended" aria-pressed="false">Extended</button>
+      <button data-library="altered" aria-pressed="false">Altered</button>
+    </div>
   </div>
 
   <div class="target-area">
@@ -211,28 +244,34 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sa
   <div class="sequence-container" id="sequenceContainer"></div>
   <div class="piano-wrapper" aria-hidden="true"><div class="piano" id="piano"></div></div>
 
-  <div class="midi-row">
-    <button class="midi-btn midi" id="midiBtn">🔌 MIDI</button>
-    <button class="midi-btn" id="bleBtn" style="background:#0984e3;border-color:#0984e3;color:#fff;">🔵 BLE Connect</button>
-    <button class="midi-btn refresh" id="midiRefreshBtn">⟳ Refresh</button>
-    <button class="midi-btn refresh" id="forceScanBtn" style="background:#d97706;border-color:#d97706;color:#fff;">⏳ Force Scan</button>
-    <button class="midi-btn refresh" id="disconnectBtn" style="background:#c62828;border-color:#c62828;color:#fff;">⏹ Disconnect</button>
-    <select class="midi-device-select" id="midiDeviceSelect" aria-label="MIDI device"><option value="">No devices</option></select>
-    <span class="midi-status" id="midiStatus">idle</span>
-    <span style="flex:1;text-align:right;font-size:.65rem;color:#6e6a62;" id="keyDisplay">Key: C</span>
+  <div role="group" aria-labelledby="midiRowLabel">
+    <span id="midiRowLabel" class="sr-only">MIDI connection</span>
+    <div class="midi-row">
+      <button class="midi-btn midi" id="midiBtn">🔌 MIDI</button>
+      <button class="midi-btn" id="bleBtn" style="background:#0984e3;border-color:#0984e3;color:#fff;">🔵 BLE Connect</button>
+      <button class="midi-btn refresh" id="midiRefreshBtn">⟳ Refresh</button>
+      <button class="midi-btn refresh" id="forceScanBtn" style="background:#d97706;border-color:#d97706;color:#fff;">⏳ Force Scan</button>
+      <button class="midi-btn refresh" id="disconnectBtn" style="background:#c62828;border-color:#c62828;color:#fff;">⏹ Disconnect</button>
+      <select class="midi-device-select" id="midiDeviceSelect" aria-label="MIDI device"><option value="">No devices</option></select>
+      <span class="midi-status" id="midiStatus">idle</span>
+      <span style="flex:1;text-align:right;font-size:.65rem;color:#6e6a62;" id="keyDisplay">Key: C</span>
+    </div>
   </div>
 
   <div class="midi-debug" id="midiDebug" aria-hidden="true">MIDI check: …</div>
 
-  <div class="midi-row" style="margin-top:2px;border-top:1px solid #e4ded4;padding-top:6px;">
-    <span style="font-size:.6rem;font-weight:600;color:#6e6a62;margin-right:4px;">🔊 Sound</span>
-    <div class="sound-toggle" id="soundToggle">
-      <button class="active" data-mode="internal" aria-pressed="true">Internal</button>
-      <button data-mode="external" aria-pressed="false">MIDI Thru</button>
+  <div role="group" aria-labelledby="soundRowLabel">
+    <span id="soundRowLabel" class="sr-only">Sound output</span>
+    <div class="midi-row" style="margin-top:2px;border-top:1px solid #e4ded4;padding-top:6px;">
+      <span style="font-size:.6rem;font-weight:600;color:#6e6a62;margin-right:4px;">🔊 Sound</span>
+      <div class="sound-toggle" id="soundToggle">
+        <button class="active" data-mode="internal" aria-pressed="true" aria-label="Internal sound">Internal</button>
+        <button data-mode="external" aria-pressed="false" aria-label="MIDI Thru">MIDI Thru</button>
+      </div>
+      <span style="font-size:.55rem;color:#9d988f;margin-left:6px;" id="soundStatus">Warm piano</span>
+      <span id="audioIndicator" class="audio-indicator suspended" style="margin-left:auto;" aria-hidden="true"></span>
+      <span id="audioStateText" style="font-size:.55rem;color:#6e6a62;margin-left:4px;">suspended</span>
     </div>
-    <span style="font-size:.55rem;color:#9d988f;margin-left:6px;" id="soundStatus">Warm piano</span>
-    <span id="audioIndicator" class="audio-indicator suspended" style="margin-left:auto;"></span>
-    <span id="audioStateText" style="font-size:.55rem;color:#6e6a62;margin-left:4px;">suspended</span>
   </div>
 
   <div class="action-row">
@@ -251,7 +290,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sa
 </div>
 
 <script>
-// ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════════
 // CHORD SEQUENCE TRAINER – ACCESSIBLE
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -268,18 +307,66 @@ function cancelAllSpeech(){
   try { window.speechSynthesis.cancel(); } catch(e){}
 }
 
+// ─── Voice picker ───────────────────────────────────────────────────
+// The system default voice is often the worst one installed. Prefer a
+// high-quality network/neural voice if we can find one.
+let chosenVoice = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  if(!voices.length) return;
+  const en = voices.filter(v => /^en/i.test(v.lang));
+  const score = v => {
+    const n = (v.name || '').toLowerCase();
+    let s = 0;
+    if(n.includes('google') && (n.includes('us english') || n.includes('uk english'))) s += 10;
+    if(n.includes('google')) s += 5;
+    if(n.includes('natural') || n.includes('neural')) s += 8;
+    if(/online|network/.test(n)) s += 4;
+    if(n.includes('samantha') || n.includes('alex') || n.includes('daniel') || n.includes('karen')) s += 6;
+    if(!v.localService) s += 4;
+    if(v.default) s += 2;
+    return s;
+  };
+  chosenVoice = (en.length ? en : voices).slice().sort((a,b) => score(b) - score(a))[0] || null;
+}
+if('speechSynthesis' in window){
+  try { window.speechSynthesis.onvoiceschanged = pickVoice; } catch(e){}
+  pickVoice();
+  // Some engines populate asynchronously with no event — retry once.
+  setTimeout(pickVoice, 600);
+}
+
 function makeUtterance(text){
   const u = new SpeechSynthesisUtterance(text);
-  u.rate = 0.72;
-  u.pitch = 0.9;
+  if(chosenVoice) u.voice = chosenVoice;
+  // Old values were rate 0.72 / pitch 0.9: the slow rate is what made
+  // the voice sound drugged and robotic. Near-neutral is clearer.
+  u.rate = 0.95;
+  u.pitch = 1.0;
   u.volume = 1;
-  u.lang = 'en-US';
+  u.lang = chosenVoice ? chosenVoice.lang : 'en-US';
   return u;
 }
 
+// ─── Screen-reader live-region fallback ─────────────────────────────
+// If our TTS is muted, mirror text into #srLive so a screen reader
+// still hears it. If our TTS is on, stay silent here so the SR and
+// our voice don't talk over each other.
+let _srLiveTimer = null;
+function srAnnounce(text){
+  if(!text) return;
+  if(voiceEnabled) return;
+  const el = document.getElementById('srLive');
+  if(!el) return;
+  if(_srLiveTimer) clearTimeout(_srLiveTimer);
+  el.textContent = '';
+  _srLiveTimer = setTimeout(() => { el.textContent = String(text); }, 30);
+}
+
 function speak(text){
-  if(!voiceEnabled) return;
-  if(!('speechSynthesis' in window)) return;
+  if(!voiceEnabled){ srAnnounce(text); return; }
+  if(!('speechSynthesis' in window)){ srAnnounce(text); return; }
   cancelAllSpeech();
   lastSpokenAt = Date.now();
   const mySession = speechSession;
@@ -290,8 +377,14 @@ function speak(text){
 }
 
 function speakSequence(parts){
-  if(!voiceEnabled) return;
-  if(!('speechSynthesis' in window)) return;
+  if(!voiceEnabled){
+    srAnnounce(parts.map(p => typeof p === 'string' ? p : p.text).join(' '));
+    return;
+  }
+  if(!('speechSynthesis' in window)){
+    srAnnounce(parts.map(p => typeof p === 'string' ? p : p.text).join(' '));
+    return;
+  }
   cancelAllSpeech();
   const mySession = speechSession;
   lastSpokenAt = Date.now();
@@ -346,8 +439,7 @@ document.addEventListener('touchstart', function warmup(){
     window.speechSynthesis.speak(u);
   } catch(e){}
 }, {passive:true});
-
-const SPEECH_OVERRIDES = {
+  const SPEECH_OVERRIDES = {
   'Aug': 'Augmented',
   'Chromatic': 'Chromatic notes',
   'Sus': 'Suspended',
@@ -456,8 +548,7 @@ function announceChord(index, item){
   if(!voiceEnabled || !item) return;
   speakSequence(chordAnnouncementParts(index, item));
 }
-
-// ─── Instructions ───────────────────────────────────────────────────
+  // ─── Instructions ───────────────────────────────────────────────────
 const INSTRUCTIONS = [
   { text: 'Chord Trainer instructions.', pause: 700 },
   { text: 'First, connect your MIDI keyboard. Tap MIDI, or BLE Connect for Bluetooth, then choose your keyboard from the list.', pause: 800 },
@@ -471,15 +562,8 @@ const INSTRUCTIONS = [
 ];
 
 document.getElementById('helpBtn').addEventListener('click', () => {
-  if(!voiceEnabled){
-    voiceEnabled = true;
-    const vt = document.getElementById('voiceToggleBtn');
-    if(vt){
-      vt.textContent = '🔊 Voice On';
-      vt.classList.remove('off');
-      vt.setAttribute('aria-pressed', 'true');
-    }
-  }
+  // Don't force the voice back on — if it's off, the instructions go to
+  // the screen reader via #srLive instead.
   speakSequence(INSTRUCTIONS);
 });
 
@@ -573,8 +657,7 @@ document.addEventListener('click', e => {
     dragMoved = false;
   }
 }, true);
-
-// ─── Chord theory ───────────────────────────────────────────────────
+  // ─── Chord theory ───────────────────────────────────────────────────
 const NOTE_NAMES_MIXED = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const NOTE_NAMES_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const NOTE_NAMES_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
@@ -838,8 +921,7 @@ function chooseInversion(seq, root, typeKey, maxInv){
   }
   return Math.floor(Math.random() * (maxInv + 1));
 }
-
-// ─── Sequence generators ────────────────────────────────────────────
+  // ─── Sequence generators ────────────────────────────────────────────
 function generateSequence(keyRoot, length, filter, keyMode, invMode){
   const degrees = [1,2,3,4,5,6,7];
   const scale = [0,2,4,5,7,9,11];
@@ -1027,8 +1109,7 @@ function generateAbsoluteSequence(length, filter, invMode){
   }
   return seq;
 }
-
-// ─── Audio engine ───────────────────────────────────────────────────
+  // ─── Audio engine ───────────────────────────────────────────────────
 let audioCtx = null;
 let masterGain = null;
 let reverbNode = null;
@@ -1052,7 +1133,7 @@ function ensureAudio(){
 }
 
 function createReverbIR(duration, preDelayMs){
-  duration = duration || 1.8;
+  duration = duration || 2.4;
   preDelayMs = preDelayMs || 20;
   if(!audioCtx) return null;
   try {
@@ -1097,7 +1178,7 @@ function initAudioGraph(){
     dryGain.connect(masterGain);
   }
   if(!reverbNode){
-    const ir = createReverbIR(1.8, 20);
+    const ir = createReverbIR(2.4, 20);
     if(ir){
       reverbNode = ir;
       reverbGain = ctx.createGain();
@@ -1115,6 +1196,37 @@ function getOutputNodes(){
   if(!ctx) return {dry: null, wet: null, reverbEnabled: false};
   if(!masterGain || !dryGain) initAudioGraph();
   return {dry: dryGain, wet: reverbGain, reverbEnabled: !!reverbNode};
+}
+  // ─── Piano voice ────────────────────────────────────────────────────
+// A struck string is not a held tone. What makes a piano read as
+// "piano": (a) upper partials die much faster than the fundamental,
+// (b) partials are slightly inharmonic, (c) a noise transient at the
+// moment of the hammer strike.
+
+const PIANO_PARTIALS = [
+  { gain: 1.00, decay: 4.2, bright: 0.55 },  // fundamental
+  { gain: 0.62, decay: 2.9, bright: 0.70 },
+  { gain: 0.42, decay: 2.0, bright: 0.82 },
+  { gain: 0.30, decay: 1.35, bright: 0.90 },
+  { gain: 0.21, decay: 0.95, bright: 0.95 },
+  { gain: 0.15, decay: 0.70, bright: 1.00 },
+  { gain: 0.10, decay: 0.50, bright: 1.00 },
+  { gain: 0.07, decay: 0.36, bright: 1.00 }
+];
+
+const INHARMONICITY = 0.00035;
+
+let _hammerNoise = null;
+function getHammerNoise(ctx){
+  if(_hammerNoise && _hammerNoise.sampleRate === ctx.sampleRate) return _hammerNoise;
+  const len = Math.floor(ctx.sampleRate * 0.06);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i = 0; i < len; i++){
+    d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 12);
+  }
+  _hammerNoise = buf;
+  return buf;
 }
 
 function playNote(note, velocity, duration){
@@ -1142,72 +1254,100 @@ function playNote(note, velocity, duration){
   if(!audioInitialized) initAudioGraph();
 
   try {
-    const freq = 440 * Math.pow(2, (note - 69)/12);
-    const amp = Math.max(0.02, (velocity/127) * 0.35);
-    activeVoices++;
-
-    const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = freq;
-    const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = freq * 0.999;
-    const o3 = ctx.createOscillator(); o3.type = 'sine';     o3.frequency.value = freq * 0.5;
-
-    const g1 = ctx.createGain(), g2 = ctx.createGain(), g3 = ctx.createGain();
     const now = ctx.currentTime;
-    const attack = 0.01, decay = 0.08, sustain = 0.7, release = 0.6;
+    const f0 = 440 * Math.pow(2, (note - 69) / 12);
 
-    g1.gain.setValueAtTime(0.0001, now); g1.gain.exponentialRampToValueAtTime(amp*0.4, now + attack);
-    g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime(amp*0.3, now + attack);
-    g3.gain.setValueAtTime(0.0001, now); g3.gain.exponentialRampToValueAtTime(amp*0.2, now + attack);
+    // Velocity → loudness AND brightness.
+    const velNorm = Math.min(1, Math.max(0.05, velocity / 127));
+    const masterAmp = 0.10 + velNorm * 0.42;
+    const brightness = 0.35 + velNorm * 0.65;
 
-    g1.gain.exponentialRampToValueAtTime(amp*0.4*sustain, now + attack + decay);
-    g2.gain.exponentialRampToValueAtTime(amp*0.3*sustain, now + attack + decay);
-    g3.gain.exponentialRampToValueAtTime(amp*0.2*sustain, now + attack + decay);
+    // The note's own gain stage — ramped to zero to release.
+    const noteGain = ctx.createGain();
+    noteGain.gain.setValueAtTime(1, now);
+    noteGain.connect(dryGain || ctx.destination);
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(800 + (velocity/127)*3200, now);
-    filter.Q.setValueAtTime(0.7, now);
+    // Lowpass that opens with velocity.
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.setValueAtTime(1800 + brightness * 5200, now);
+    tone.Q.setValueAtTime(0.5, now);
+    tone.connect(noteGain);
 
-    o1.connect(g1); o2.connect(g2); o3.connect(g3);
-    g1.connect(filter); g2.connect(filter); g3.connect(filter);
+    // ══════ PARTIAL BANK CONTINUES IN 4E-3 ══════
+        // Partial bank.
+    for(let i = 0; i < PIANO_PARTIALS.length; i++){
+      const p = PIANO_PARTIALS[i];
+      const partialFreq = f0 * (i + 1) * Math.sqrt(1 + INHARMONICITY * (i + 1) * (i + 1));
+      if(partialFreq > ctx.sampleRate * 0.45) break;
 
-    const {dry, wet, reverbEnabled} = getOutputNodes();
-    if(reverbEnabled && wet){
-      const splitDry = ctx.createGain(); splitDry.gain.value = 0.75;
-      const splitWet = ctx.createGain(); splitWet.gain.value = 0.25;
-      filter.connect(splitDry); filter.connect(splitWet);
-      splitDry.connect(dry);    splitWet.connect(wet);
-    } else {
-      filter.connect(dry || ctx.destination);
+      const velGain = p.gain * Math.pow(brightness, p.bright * 1.6);
+      if(velGain < 0.001) continue;
+
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(partialFreq, now);
+      osc.detune.setValueAtTime((Math.random() - 0.5) * 3.5, now);
+
+      const g = ctx.createGain();
+      const peak = velGain * masterAmp;
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), now + 0.008);
+
+      // Each partial dies at its own rate.
+      const decayTime = p.decay * 0.55;
+      g.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
+
+      osc.connect(g);
+      g.connect(tone);
+      osc.start(now);
+      osc.stop(now + Math.max(decayTime, duration) + 0.4);
     }
 
-    o1.start(now); o2.start(now); o3.start(now);
-
-    const releaseStart = now + duration;
-    g1.gain.setTargetAtTime(0.0001, releaseStart, release*0.4);
-    g2.gain.setTargetAtTime(0.0001, releaseStart, release*0.4);
-    g3.gain.setTargetAtTime(0.0001, releaseStart, release*0.4);
-
-    const stopAt = releaseStart + release + 0.1;
-    o1.stop(stopAt); o2.stop(stopAt); o3.stop(stopAt);
-
-    setTimeout(() => { activeVoices--; }, (stopAt - now)*1000 + 50);
-  } catch(e){
-    activeVoices--;
+    // Hammer transient.
     try {
-      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      const noise = ctx.createBufferSource();
+      noise.buffer = getHammerNoise(ctx);
+      const nf = ctx.createBiquadFilter();
+      nf.type = 'bandpass';
+      nf.frequency.setValueAtTime(2200 + velNorm * 1800, now);
+      nf.Q.setValueAtTime(1.2, now);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.06 * velNorm, now);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+      noise.connect(nf); nf.connect(ng); ng.connect(noteGain);
+      noise.start(now);
+      noise.stop(now + 0.07);
+    } catch(e){ /* transient is optional */ }
+
+    // Release gate.
+    const releaseStart = now + duration;
+    noteGain.gain.setValueAtTime(1, releaseStart);
+    noteGain.gain.setTargetAtTime(0.0001, releaseStart, 0.12);
+
+    activeVoices++;
+    setTimeout(() => {
+      if(activeVoices > 0) activeVoices--;
+    }, (Math.max(duration, 0) + 2.5) * 1000);
+
+  } catch(e){
+    try {
+      const ctx2 = ensureAudio();
+      if(!ctx2) return;
+      const osc = ctx2.createOscillator(), gain = ctx2.createGain();
       osc.type = 'triangle';
-      osc.frequency.value = 440 * Math.pow(2, (note - 69)/12);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration + 0.5);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + duration + 0.6);
-    } catch(e2){}
+      osc.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
+      gain.gain.setValueAtTime(0.0001, ctx2.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.15, ctx2.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx2.currentTime + duration + 0.5);
+      osc.connect(gain); gain.connect(ctx2.destination);
+      osc.start(ctx2.currentTime);
+      osc.stop(ctx2.currentTime + duration + 0.6);
+    } catch(e2){ /* give up silently */ }
   }
 }
-
-function playChordNotes(notes, duration){
+  function playChordNotes(notes, duration){
   duration = duration || 1.2;
   notes.forEach((n, i) => setTimeout(() => playNote(n, 80, duration + 0.3), i*100));
 }
@@ -1275,6 +1415,7 @@ function resumeAudio(){
     }).catch(() => {
       feedbackMsg.textContent = '❌ Audio failed. Tap "Reset Audio".';
       feedbackMsg.className = 'feedback-msg wrong';
+      srAnnounce('Audio failed. Tap Reset Audio.');
       updateAudioIndicator();
     });
   } else {
@@ -1282,6 +1423,7 @@ function resumeAudio(){
     updateAudioIndicator();
     feedbackMsg.textContent = '🔊 Audio already active.';
     feedbackMsg.className = 'feedback-msg waiting';
+    srAnnounce('Audio already active.');
   }
 }
 
@@ -1299,9 +1441,11 @@ function playTestTone(){
     setTimeout(() => playNote(67, 70, 0.6), 240);
     feedbackMsg.textContent = '🔊 C major chord played!';
     feedbackMsg.className = 'feedback-msg correct';
+    srAnnounce('C major chord played.');
   } catch(e){
     feedbackMsg.textContent = '❌ Test failed: ' + e.message;
     feedbackMsg.className = 'feedback-msg wrong';
+    srAnnounce('Test failed. ' + e.message);
   }
 }
 
@@ -1320,15 +1464,16 @@ function resetAudio(){
   if(!ctx){
     feedbackMsg.textContent = '❌ Audio reset failed';
     feedbackMsg.className = 'feedback-msg wrong';
+    srAnnounce('Audio reset failed.');
     return;
   }
   initAudioGraph();
   setTimeout(playTestTone, 100);
   feedbackMsg.textContent = '🔄 Audio reset done';
   feedbackMsg.className = 'feedback-msg waiting';
+  srAnnounce('Audio reset done.');
 }
-
-// ─── DOM references ─────────────────────────────────────────────────
+  // ─── DOM references ─────────────────────────────────────────────────
 const pianoEl            = document.getElementById('piano');
 const targetDisplay      = document.getElementById('targetDisplay');
 const targetKeyIndicator = document.getElementById('targetKeyIndicator');
@@ -1487,16 +1632,17 @@ function scheduleCheck(){
     if(listenMode && persistentNotes.length) checkChord();
   }, 500);
 }
-
-function checkChord(){
+  function checkChord(){
   if(!currentExpectedNotes || !currentExpectedNotes.length){
     feedbackMsg.textContent = 'Generate a sequence first.';
     feedbackMsg.className = 'feedback-msg waiting';
+    srAnnounce('Generate a sequence first.');
     return;
   }
   if(!persistentNotes.length){
     feedbackMsg.textContent = '⚠️ No notes held.';
     feedbackMsg.className = 'feedback-msg waiting';
+    srAnnounce('No notes held. Play the chord, then check.');
     return;
   }
 
@@ -1694,8 +1840,7 @@ function updateStats(){
   statStreak.textContent = stats.streak;
   statTime.textContent = avg || '—';
 }
-
-// ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════════
 // MIDI
 // ═══════════════════════════════════════════════════════════════════════
 let midiAccess = null;
@@ -1878,6 +2023,7 @@ function pollForMidiPorts(attempt){
     setMidiStatus('port found', true);
     feedbackMsg.textContent = 'MIDI port found. Select and play.';
     feedbackMsg.className = 'feedback-msg waiting';
+    srAnnounce('MIDI port found. Select and play.');
     pollingActive = false;
     return;
   }
@@ -1890,6 +2036,7 @@ function pollForMidiPorts(attempt){
   setMidiStatus('no devices', false);
   feedbackMsg.textContent = 'No MIDI ports found after 20s. Try Force Scan.';
   feedbackMsg.className = 'feedback-msg wrong';
+  srAnnounce('No MIDI ports found after 20 seconds. Try Force Scan.');
   pollingActive = false;
 }
 
@@ -1897,6 +2044,7 @@ async function initMidi(){
   if(!('requestMIDIAccess' in navigator)){
     feedbackMsg.textContent = 'Web MIDI not supported. Try BLE Connect.';
     feedbackMsg.className = 'feedback-msg waiting';
+    srAnnounce('Web MIDI not supported. Try BLE Connect.');
     return;
   }
   if(midiAccess){
@@ -1908,11 +2056,13 @@ async function initMidi(){
     midiAccess.onstatechange = () => setTimeout(populateMidiDevices, 250);
     feedbackMsg.textContent = 'Web MIDI opened. Scanning for ports…';
     feedbackMsg.className = 'feedback-msg waiting';
+    srAnnounce('Web MIDI opened. Scanning for ports.');
     pollingActive = true;
     pollForMidiPorts(0);
   } catch(e){
     feedbackMsg.textContent = `Web MIDI error: ${e.message}`;
     feedbackMsg.className = 'feedback-msg wrong';
+    srAnnounce('Web MIDI error. ' + e.message);
   }
 }
 
@@ -1920,12 +2070,14 @@ function forceScan(){
   if(!midiAccess){
     feedbackMsg.textContent = 'Tap MIDI first.';
     feedbackMsg.className = 'feedback-msg wrong';
+    srAnnounce('Tap MIDI first.');
     return;
   }
   stopMidiPortPolling();
   pollingActive = true;
   feedbackMsg.textContent = 'Force scanning for MIDI ports...';
   feedbackMsg.className = 'feedback-msg waiting';
+  srAnnounce('Force scanning for MIDI ports.');
   pollForMidiPorts(0);
 }
 
@@ -1943,8 +2095,7 @@ function sendMidiNoteOff(note, channel){
   const out = midiAccess.outputs.get(selectedMidiOutputId);
   if(out) out.send([0x80 + channel, note & 0x7f, 0]);
 }
-
-// ─── BLE MIDI ───────────────────────────────────────────────────────
+  // ─── BLE MIDI ───────────────────────────────────────────────────────
 function parseBleMidiPacket(data){
   const bytes = Array.from(data);
   if(bytes.length < 3) return [];
@@ -1971,18 +2122,21 @@ function onBleDisconnected(){
   setMidiStatus('BLE disconnected', false);
   feedbackMsg.textContent = 'BLE MIDI disconnected.';
   feedbackMsg.className = 'feedback-msg wrong';
+  srAnnounce('BLE MIDI disconnected.');
 }
 
 async function connectBleMidi(){
   if(!bluetoothSupported){
     feedbackMsg.textContent = 'Web Bluetooth not supported. Use MIDI button.';
     feedbackMsg.className = 'feedback-msg wrong';
+    srAnnounce('Web Bluetooth not supported. Use MIDI button.');
     return;
   }
   try {
     setMidiStatus('scanning…', false);
     feedbackMsg.textContent = 'Looking for Bluetooth MIDI devices…';
     feedbackMsg.className = 'feedback-msg waiting';
+    srAnnounce('Looking for Bluetooth MIDI devices.');
 
     bleDevice = await navigator.bluetooth.requestDevice({
       filters: [{services: [BLE_MIDI_SERVICE]}],
@@ -2006,6 +2160,7 @@ async function connectBleMidi(){
     setMidiStatus('BLE failed', false);
     feedbackMsg.textContent = `BLE Error: ${err.message || 'connection failed'}`;
     feedbackMsg.className = 'feedback-msg wrong';
+    srAnnounce('Bluetooth error. ' + (err.message || 'connection failed'));
   }
 }
 
@@ -2018,6 +2173,7 @@ function disconnectBleMidi(){
   setMidiStatus('disconnected', false);
   feedbackMsg.textContent = 'Disconnected. Tap BLE Connect to reconnect.';
   feedbackMsg.className = 'feedback-msg waiting';
+  srAnnounce('Disconnected. Tap BLE Connect to reconnect.');
 }
 
 function makeBleMidiPacket(bytes){
@@ -2062,15 +2218,16 @@ if(midiDeviceSelect){
       bindMidiInputs();
       feedbackMsg.textContent = 'Input selected. Play a key.';
       feedbackMsg.className = 'feedback-msg waiting';
+      srAnnounce('Input selected. Play a key.');
     } else if(val.startsWith('out:')){
       selectedMidiOutputId = val.slice(4);
       feedbackMsg.textContent = 'Output selected.';
       feedbackMsg.className = 'feedback-msg waiting';
+      srAnnounce('Output selected.');
     }
   });
 }
-
-// ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════════
 // UI
 // ═══════════════════════════════════════════════════════════════════════
 const soundToggle = document.getElementById('soundToggle');
@@ -2151,8 +2308,7 @@ document.getElementById('checkBtn').addEventListener('click', () => {
     checkChord();
   }
 });
-
-document.getElementById('voiceLeadingBtn').addEventListener('click', function(){
+  document.getElementById('voiceLeadingBtn').addEventListener('click', function(){
   voiceLeadingEnabled = !voiceLeadingEnabled;
   currentInversionMode = voiceLeadingEnabled ? 'voice-leading' : 'random';
   this.classList.toggle('active', voiceLeadingEnabled);
@@ -2205,43 +2361,6 @@ document.getElementById('chromaticToggle').addEventListener('click', function(){
   if(currentSequence.length > 0) parts.push(...chordAnnouncementParts(0, currentSequence[0]));
   speakSequence(parts);
 });
-
-function renderSequence(seq){
-  sequenceContainer.innerHTML = '';
-  if(!seq || !seq.length){
-    sequenceContainer.innerHTML = '<div style="padding:8px;color:#999;font-size:.8rem;">Generate a progression.</div>';
-    return;
-  }
-  seq.forEach((item, idx) => {
-    const div = document.createElement('div');
-    div.className = 'seq-item';
-    div.dataset.index = idx;
-
-    let keyText = '';
-    if(currentMode === 'roman' && currentKeyMode === 'modulating' && item.chordKeyRoot){
-      keyText = noteLabel(item.chordKeyRoot);
-    }
-    let notesHtml = '';
-    if(showNotes){
-      notesHtml = '<div class="notes-display">' + item.notes.map(noteLabel).join(' ') + '</div>';
-    }
-
-    div.innerHTML =
-      '<div class="deg">' + (idx+1) + '.</div>' +
-      '<div class="name">' + item.display + '</div>' +
-      (keyText ? '<div class="key-label">' + keyText + '</div>' : '') +
-      notesHtml;
-
-    div.setAttribute('role', 'button');
-    div.setAttribute('aria-label', `Chord ${idx+1}. ${speakChordDescription(item)}`);
-
-    div.addEventListener('click', () => {
-      playSingleChord(item);
-      speak(speakChordDescription(item) + '.');
-    });
-    sequenceContainer.appendChild(div);
-  });
-}
 
 function generate(opts){
   opts = opts || {};
@@ -2342,6 +2461,48 @@ document.querySelectorAll('.top-controls select').forEach(sel => {
     if(sel.id !== 'chordTypeSelect') generate();
   });
 });
+  function renderSequence(seq){
+  sequenceContainer.innerHTML = '';
+  if(!seq || !seq.length){
+    sequenceContainer.innerHTML = '<div style="padding:8px;color:#999;font-size:.8rem;">Generate a progression.</div>';
+    return;
+  }
+  seq.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'seq-item';
+    div.dataset.index = idx;
+
+    let keyText = '';
+    if(currentMode === 'roman' && currentKeyMode === 'modulating' && item.chordKeyRoot){
+      keyText = noteLabel(item.chordKeyRoot);
+    }
+    let notesHtml = '';
+    if(showNotes){
+      notesHtml = '<div class="notes-display">' + item.notes.map(noteLabel).join(' ') + '</div>';
+    }
+
+    div.innerHTML =
+      '<div class="deg">' + (idx+1) + '.</div>' +
+      '<div class="name">' + item.display + '</div>' +
+      (keyText ? '<div class="key-label">' + keyText + '</div>' : '') +
+      notesHtml;
+
+    div.setAttribute('role', 'button');
+    div.setAttribute('tabindex', '0');
+    div.setAttribute('aria-label', `Chord ${idx+1}. ${speakChordDescription(item)}`);
+
+    const activate = () => {
+      playSingleChord(item);
+      speak(speakChordDescription(item) + '.');
+    };
+    div.addEventListener('click', activate);
+    div.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); activate(); }
+    });
+
+    sequenceContainer.appendChild(div);
+  });
+}
 
 document.getElementById('clearBtn').addEventListener('click', () => {
   currentSequence = [];
@@ -2366,8 +2527,7 @@ document.getElementById('showNotesBtn').addEventListener('click', function(){
   renderSequence(currentSequence);
   speak(showNotes ? 'Notes shown.' : 'Notes hidden.');
 });
-
-const voiceToggleBtn = document.getElementById('voiceToggleBtn');
+  const voiceToggleBtn = document.getElementById('voiceToggleBtn');
 voiceToggleBtn.addEventListener('click', () => {
   if(voiceEnabled){
     try {
@@ -2379,6 +2539,8 @@ voiceToggleBtn.addEventListener('click', () => {
     voiceToggleBtn.textContent = '🔇 Voice Off';
     voiceToggleBtn.classList.add('off');
     voiceToggleBtn.setAttribute('aria-pressed', 'false');
+    // Once our voice is off, the screen reader takes over.
+    setTimeout(() => srAnnounce('Voice off. Screen reader announcements enabled.'), 350);
   } else {
     voiceEnabled = true;
     voiceToggleBtn.textContent = '🔊 Voice On';
@@ -2396,20 +2558,16 @@ document.getElementById('repeatBtn').addEventListener('click', () => {
   announceChord(currentIndex, currentSequence[currentIndex]);
 });
 
-// ─── Auto-speak button label on tap if the button didn't already speak ─
-let lastSpokenBeforeClick = 0;
-document.addEventListener('click', () => {
-  cancelAllSpeech();
-  lastSpokenBeforeClick = lastSpokenAt;
-}, true);
-
+// ─── Click feedback for screen-reader users when our voice is off ───
+// (The old blanket cancel-on-every-click trapped announcements inside
+// the button handlers. That block is gone.)
 document.addEventListener('click', e => {
-  const btn = e.target.closest('button');
+  if(voiceEnabled) return;                 // our TTS handles it
+  const btn = e.target.closest('button, [role="button"]');
   if(!btn) return;
-  if(lastSpokenAt !== lastSpokenBeforeClick) return;
   const label = speechLabel(btn.getAttribute('aria-label') || btn.textContent || '');
-  if(label) speak(label);
-});
+  if(label) srAnnounce(label);
+}, false);
 
 // ─── Init ───────────────────────────────────────────────────────────
 function resumeIfSuspended(){
@@ -2422,12 +2580,86 @@ buildPiano();
 generate({silent: true});
 updateAudioIndicator();
 
+// ─── Strip emoji from all accessible names ──────────────────────────
+// So a screen reader doesn't read "musical note test sound button".
+function stripEmoji(s){
+  let out = '';
+  for(const ch of String(s || '')){
+    const cp = ch.codePointAt(0);
+    const isEmoji = (cp >= 0x1F000 && cp <= 0x1FAFF) ||
+                    (cp >= 0x2600  && cp <= 0x27BF)  ||
+                    cp === 0xFE0F || cp === 0x200D;
+    if(!isEmoji) out += ch;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+document.querySelectorAll('button, [role="button"]').forEach(el => {
+  const raw = el.getAttribute('aria-label') || el.textContent || '';
+  const clean = stripEmoji(raw);
+  if(clean) el.setAttribute('aria-label', clean);
+});
+
 document.addEventListener('keydown', e => {
   if(e.key === ' ' && e.target === document.body){
     e.preventDefault();
     if(persistentNotes.length > 0) checkChord();
   }
 });
-</script>
+  // ─── Stepper buttons beside the selects ─────────────────────────────
+// Lets a blind user cycle a select's value with one tap instead of
+// opening the native picker dialog. The select still works for
+// sighted users; both stay in sync.
+function wireStepper(prevId, nextId, selectEl, labelFn){
+  const prev = document.getElementById(prevId);
+  const next = document.getElementById(nextId);
+  if(!prev || !next || !selectEl) return;
+  const step = dir => {
+    const opts = Array.from(selectEl.options);
+    if(!opts.length) return;
+    let idx = selectEl.selectedIndex;
+    if(idx < 0) idx = 0;
+    idx = (idx + dir + opts.length) % opts.length;
+    selectEl.value = opts[idx].value;
+    // Re-use the existing change handler: it updates the display and
+    // re-generates (which speaks the new chord).
+    selectEl.dispatchEvent(new Event('change'));
+    const label = labelFn ? labelFn(selectEl) : (opts[idx].textContent || '');
+    speak(label);
+  };
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+}
+
+wireStepper('keyPrev', 'keyNext', keySelect,
+  el => 'Key ' + (el.options[el.selectedIndex].textContent || ''));
+wireStepper('keyModePrev', 'keyModeNext', keyModeSelect,
+  el => 'Key mode ' + (el.options[el.selectedIndex].textContent || ''));
+wireStepper('lengthPrev', 'lengthNext', lengthSelect,
+  el => (el.options[el.selectedIndex].textContent || '') + ' chords');
+wireStepper('chordTypePrev', 'chordTypeNext', chordTypeSelect,
+  el => 'Chord type ' + (el.options[el.selectedIndex].textContent || ''));
+  function wireStepper(prevId, nextId, selectEl){
+  const prev = document.getElementById(prevId);
+  const next = document.getElementById(nextId);
+  if(!prev || !next || !selectEl) return;
+  const step = dir => {
+    const opts = Array.from(selectEl.options);
+    if(!opts.length) return;
+    let idx = selectEl.selectedIndex;
+    if(idx < 0) idx = 0;
+    idx = (idx + dir + opts.length) % opts.length;
+    selectEl.value = opts[idx].value;
+    selectEl.dispatchEvent(new Event('change'));
+  };
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+}
+
+wireStepper('keyPrev', 'keyNext', keySelect);
+wireStepper('keyModePrev', 'keyModeNext', keyModeSelect);
+wireStepper('lengthPrev', 'lengthNext', lengthSelect);
+wireStepper('chordTypePrev', 'chordTypeNext', chordTypeSelect);</script>
+  <style>@media(min-width:768px){.piano{height:300px!important}}</style>
 </body>
 </html>
+ 
